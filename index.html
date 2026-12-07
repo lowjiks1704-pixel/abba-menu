@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abba — меню</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0B2A5B;
+    --blue: #1E5BD8;
+    --sky: #E8F0FE;
+    --line: #D6E2F8;
+    --white: #FFFFFF;
+    --muted: #5B6F94;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 130px; }
+  body {
+    font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--sky);
+    color: var(--navy);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  header {
+    background: var(--blue);
+    color: var(--white);
+    text-align: center;
+    padding: 28px 20px 40px;
+    border-radius: 0 0 28px 28px;
+  }
+  header h1 { font-size: 44px; font-weight: 800; letter-spacing: 1px; }
+  header p { margin-top: 4px; font-size: 15px; opacity: .85; }
+
+  nav {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; gap: 8px; overflow-x: auto;
+    padding: 12px 16px;
+    background: var(--sky);
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav a {
+    flex: none;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--navy);
+    border: 1px solid var(--line);
+    font-weight: 700; font-size: 14px;
+    text-decoration: none;
+  }
+  nav a.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+  main { max-width: 560px; margin: 0 auto; padding: 4px 16px 40px; }
+  section { margin-top: 20px; }
+  section h2 { font-size: 22px; font-weight: 800; margin: 0 4px 10px; }
+
+  ul { list-style: none; background: var(--white); border-radius: 20px; overflow: hidden; border: 1px solid var(--line); }
+  li {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    padding: 15px 18px;
+    font-size: 17px; font-weight: 600;
+  }
+  li + li { border-top: 1px solid var(--line); }
+  li .price { color: var(--blue); font-weight: 800; white-space: nowrap; }
+
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 8px 16px 28px; }
+
+  @media (prefers-color-scheme: dark) {
+    /* Меню намеренно остаётся в сине-белой гамме в любой теме */
+    body { background: var(--sky); color: var(--navy); }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Abba</h1>
+  <p>Кофейня · меню</p>
+</header>
+
+<nav id="tabs">
+  <a href="#coffee" class="active">☕ Кофе</a>
+  <a href="#smoothie">🍓 Смузи</a>
+  <a href="#more">🍵 Ещё</a>
+  <a href="#dessert">🥐 Десерты</a>
+</nav>
+
+<main id="menu"></main>
+
+<footer>Цены указаны в сомах</footer>
+
+<script>
+  const MENU = [
+    { id: "coffee", title: "☕ Кофе", items: [
+      ["Эспрессо", 120], ["Американо", 150], ["Капучино", 180], ["Латте", 200], ["Айс-латте", 220] ]},
+    { id: "smoothie", title: "🍓 Смузи", items: [
+      ["Клубника-банан", 250], ["Манго", 280], ["Ягодный микс", 270], ["Банан-молоко", 220] ]},
+    { id: "more", title: "🍵 Ещё немного", items: [
+      ["Матча латте", 230], ["Айс-матча", 250], ["Какао", 180], ["Милкшейк", 250] ]},
+    { id: "dessert", title: "🥐 Десерты", items: [
+      ["Круассан", 150], ["Чизкейк", 220], ["Брауни", 180], ["Печенье", 100] ]}
+  ];
+
+  const menu = document.getElementById("menu");
+  menu.innerHTML = MENU.map(s => `
+    <section id="${s.id}">
+      <h2>${s.title}</h2>
+      <ul>
+        ${s.items.map(([name, price]) =>
+          `<li><span>${name}</span><span class="price">${price} сом</span></li>`).join("")}
+      </ul>
+    </section>`).join("");
+
+  // Подсветка активной вкладки при прокрутке
+  const links = [...document.querySelectorAll("#tabs a")];
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
+      }
+    });
+  }, { rootMargin: "-35% 0px -60% 0px" });
+  document.querySelectorAll("section").forEach(s => io.observe(s));
+
+  // Интеграция с Telegram
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    try { tg.setHeaderColor("#1E5BD8"); tg.setBackgroundColor("#E8F0FE"); } catch (e) {}
+  }
+</script>
+</body>
+</html>
